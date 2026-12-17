@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Такси межгород</title>
+
+
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#fff;font-family:Arial}
+header{position:relative;background:#000;padding:12px;text-align:center;border-bottom:3px solid #FFD500}
+header b{font-size:20px;color:#FFD500}#crown{position:absolute;right:10px;top:8px;font-size:26px;z-index:99;background:none;border:0;cursor:pointer}
+#adBar{display:none;background:#222;border:1px solid #FFD500;margin:8px;border-radius:10px;overflow:hidden}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#111;border-top:2px solid #FFD400;z-index:99}
+.bottomNav button{flex:1;background:none;border:none;color:#fff;padding:10px 2px;font-size:22px}
+.bottomNav button.on{color:#FFD400}
+.bottomNav span{display:block;font-size:11px}
+body{padding-bottom:70px}
+.pasTab{display:none}
+.pasTab.on{display:block}
+#adBar div{display:flex;align-items:center}#adTxt{width:70%;padding:8px;font-size:14px}#adImg{width:30%;height:60px;object-fit:contain;background:#222}
+.tabs{display:flex;gap:8px;padding:10px}.tabs button{flex:1;padding:12px;border-radius:10px;border:0;font-weight:bold;background:#222;color:#fff}.tabs button.on{background:#FFD500;color:#000}
+.card{background:#2b2b2b;border:1px solid #777;border-radius:12px;padding:12px;margin:10px;color:#fff;font-size:16px;font-weight:600}
+input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px solid #444;background:#111;color:#fff}
+.btn{width:100%;padding:12px;background:#FFD500;color:#000;border:0;border-radius:10px;font-weight:bold;margin-top:6px}
+.btn2{width:100%;padding:10px;background:#222;color:#fff;border:1px solid #555;border-radius:10px;margin-top:6px}
+.btnRed{width:100%;padding:12px;background:#c00;color:#fff;border:0;border-radius:10px;font-weight:bold;margin-top:6px}
+.item{background:#222;border:1px solid #333;border-radius:10px;padding:10px;margin:8px 0}
+.small{color:#999;font-size:12px}.hidden{display:none!important}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.admTabs{display:flex;gap:8px;margin-bottom:10px}.admTabs button{flex:1;padding:10px;border-radius:10px;border:0;font-weight:bold;background:#222;color:#fff}.admTabs button.on{background:#FFD500;color:#000}
+.drvTab{display:none}#drvTabMain{display:block}</style></head><body>
+<header><b>Такси межгород</b><button id="crown" onclick="crownTap()">👑</button></header>
+<div id="adBar" style="position:sticky;top:0;z-index:100;"><div><div id="adTxt"></div><img id="adImg"></div></div>
+
+<!-- КНОПКИ НА ВСЕХ СТРАНИЦАХ -->
+<div id="topTabs" class="tabs"><button id="btnPas" class="on" onclick="exitAdmin('pas')">Пассажир</button><button id="btnDrv" onclick="exitAdmin('drv')">Водитель</button></div>
+
+<!-- ПАССАЖИР -->
+<div id="page-pas">
+<div id="pasTabMain" class="pasTab on"><div class="card">
+<input id="pFrom" placeholder="1. Откуда"><input id="pTo" placeholder="2. Куда"><input id="pDate" type="datetime-local">
+<div><b>Сколько пассажиров?</b></div><div id="pasSeats" style="display:flex;gap:6px;margin-bottom:8px">
+<button type="button" onclick="setPas(1,this)" style="flex:1;padding:10px;background:#FFC107;border-radius:8px"><b>1</b></button>
+<button type="button" onclick="setPas(2,this)" style="flex:1;padding:10px;background:#fff;border-radius:8px"><b>2</b></button>
+<button type="button" onclick="setPas(3,this)" style="flex:1;padding:10px;background:#fff;border-radius:8px"><b>3</b></button>
+<button type="button" onclick="setPas(4,this)" style="flex:1;padding:10px;background:#fff;border-radius:8px"><b>4</b></button>
+</div>
+<input id="pNote" placeholder="4. Заметки"><input id="pPhone" type="tel" value="+7" placeholder="5. Номер телефона"><input id="pName" placeholder="6. Имя">
+<button class="btn" onclick="savePas()">Подать заявку</button></div>
+</div>
+<div id="pasTabDeals" class="pasTab">
+<div class="card"><b>Договор с водителем</b><div id="pasDeal"></div></div>
+<div class="card"><button class="btn2" onclick="clearMy('pas')">Выбрать и Удалить мою историю</button></div>
+</div><div id="pasTabAds" class="pasTab"><div class="card"><b>Объявления водителей по направлению</b><div id="drvListForPas"></div></div></div>
+</div>
+<!-- ВОДИТЕЛЬ -->
+<div id="page-drv" class="hidden"><div id="drvTabMain" class="drvTab"><div class="card">
+<input id="dFrom" placeholder="1. Откуда"><input id="dTo" placeholder="2. Куда"><input id="dDate" type="datetime-local">
+<input id="dNote" placeholder="4. Заметки"><input id="dPhone" type="tel" value="+7" placeholder="5. Номер телефона"><input id="dName" placeholder="6. Имя">
+<button class="btn" onclick="saveDrv()">Подать объявление</button>
+<div id="drvStatus" class="small"></div>
+<button class="btn2" onclick="showPage('req')">Подать заявку админу</button></div>
+</div><div id="drvTabDeals" class="drvTab"><div class="card"><b>Список договорённых пассажиров</b><div id="drvDeal"></div></div>
+<div class="card"><button class="btn2" onclick="clearMy('drv')">Выбрать и Удалить мою историю</button></div>
+</div><div id="drvTabReqs" class="drvTab"><div class="card"><b>Заявки пассажиров</b><div id="pasListForDrv"></div></div></div></div><div id="drvNav" class="bottomNav" style="display:none"><button onclick="showDrvTab('Main',this)" class="on">🏠<br>Главная</button><button onclick="showDrvTab('Deals',this)">🤝<br>Договоры</button><button onclick="showDrvTab('Reqs',this)">📩<br>Заявки</button></div>
+
+<!-- ЗАЯВКА АДМИНУ -->
+<div id="page-req" class="hidden"><div class="card"><b>Заявка на одобрение админу</b>
+<input id="rFrom" placeholder="1. Откуда"><input id="rTo" placeholder="2. Куда"><input id="rNote" placeholder="3. Марка машины, номер машины">
+<input id="rPhone" type="tel" value="+7" placeholder="4. Номер телефона"><input id="rName" placeholder="5. Имя">
+<button class="btn" onclick="sendReq()">Отправить админу</button><button class="btn2" onclick="showPage('drv')">Назад</button></div></div>
+
+<!-- АДМИН -->
+<div id="page-admin" class="hidden">
+<div class="card" id="admGate"><b>Вход админа</b><input id="admPass" type="password" placeholder="Пароль"><button class="btn" onclick="adminLogin()">Войти</button><button class="btn2" onclick="showPage('pas')">Назад</button></div>
+<div id="admMain" class="hidden"><div class="card">
+<div class="admTabs"><button id="tMain" class="on" onclick="admTab('main')">Главная</button><button id="tDrv" onclick="admTab('drv')">Водитель</button><button id="tAds" onclick="admTab('ads')">Реклама</button></div>
+<div id="adm-main"><b>Статистика</b><div>А - Новые заявки: <b id="stNew">0</b></div><div>Б - Одобренных водителей: <b id="stOk">0</b></div><div>В - Всего поездок: <b id="stTrips">0</b></div></div>
+<div id="adm-drv" class="hidden"><b>Найти водителя из папки</b><input id="findPhone" placeholder="Номер +7 / 8"><button class="btn2" onclick="findDriver()">Найти / Вернуть из папки</button><div id="findRes" class="small"></div><div id="reqList"></div></div>
+<div id="adm-ads" class="hidden"><b>Реклама</b><div class="row"><input id="adText" placeholder="Текст 70%"><input id="adImgIn" type="file" accept="image/*"></div>
+<div class="row"><input id="adSec" type="number" placeholder="А: показывать сек"><input id="adPause" type="number" placeholder="А: перерыв сек"></div>
+<div class="row"><input id="adTime" type="time"><input id="adTimeSec" type="number" placeholder="Б: показывать сек"></div>
+<div class="row"><select id="adWho"><option value="all">Всем</option><option value="pas">Пассажирам</option><option value="drv">Водителям</option></select><button class="btn" onclick="addAd()">Добавить рекламу</button></div><div id="adList"></div></div>
+<button class="btnRed" onclick="exitAdmin('pas')">🚪 Выход из админки</button>
+<button class="btnRed" onclick="if(confirm('Удалить все истории и заявки?')){DB.pas=[];DB.drv=[];DB.req=[];DB.deals=[];DB.trips=0;save()}">🗑 Удалить все истории</button>
+</div></div></div>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+<script>
+let db=null;
+let DB=JSON.parse(localStorage.getItem('taxiDB2')||'{"pas":[],"drv":[],"req":[],"deals":[],"ads":[],"trips":0}');
+try{
+const firebaseConfig={apiKey:"AIzaSyDtDq3PdMcPg9Aj9W5DXxW91erHNrZgUxY",authDomain:"taxi-new-8ee60.firebaseapp.com",databaseURL:"https://taxi-new-8ee60-default-rtdb.europe-west1.firebasedatabase.app",projectId:"taxi-new-8ee60",storageBucket:"taxi-new-8ee60.firebasestorage.app",messagingSenderId:"910557267740",appId:"1:910557267740:web:16870773e863f10d091cd9"};
+firebase.initializeApp(firebaseConfig);
+ db=firebase.database();
+db.ref('taxiDB').on('value',s=>{if(s.exists()){let d=s.val();DB={pas:d.pas||[],drv:d.drv||[],req:d.req||[],deals:d.deals||[],ads:d.ads||[],trips:d.trips||0};localStorage.setItem('taxiDB2',JSON.stringify(DB));render();}});
+}catch(e){console.log('Firebase ошибка',e)}
+let cur='pas',crownN=0,crownT=0,myAdImg='';
+function save(){localStorage.setItem('taxiDB2',JSON.stringify(DB));try{db.ref('taxiDB').set(DB);}catch(e){}render();}
+function v(id){return document.getElementById(id).value.trim();}
+function norm(t){let d=String(t||"").replace(/\D/g,"");if(d.startsWith("7"))d="8"+d.slice(1);else if(d.length===10)d="8"+d;return d;}
+function same(a,b){let x=String(a||"").split(",")[0].trim().toLowerCase();let y=String(b||"").split(",")[0].trim().toLowerCase();if(!x||!y)return false;return x.startsWith(y)||y.startsWith(x);}
+function fmtPlace(s){s=String(s||"").trim();if(!s||s.includes(","))return s;let p=s.split(/\s+/);if(p.length<2)return s;return p[0]+", "+p.slice(1).join(" ");}
+function showPasTab(t,btn){document.querySelectorAll('.pasTab').forEach(e=>e.classList.remove('on'));document.getElementById('pasTab'+t).classList.add('on');document.querySelectorAll('#pasNav button').forEach(e=>e.classList.remove('on'));if(btn)btn.classList.add('on');window.scrollTo(0,0);}
+function showPage(p){cur=p;['pas','drv','req','admin'].forEach(x=>document.getElementById('page-'+x).classList.add('hidden'));document.getElementById('page-'+p).classList.remove('hidden');document.getElementById('btnPas').classList.toggle('on',p==='pas');document.getElementById('btnDrv').classList.toggle('on',p==='drv');let _pn=document.getElementById('pasNav'); if(_pn)_pn.style.display=(p==='pas'?'flex':'none');document.getElementById('drvNav').style.display=(p==='drv'?'flex':'none');render();}function showDrvTab(n,b){['Main','Deals','Reqs'].forEach(x=>document.getElementById('drvTab'+x).style.display=(x==n?'block':'none'));document.querySelectorAll('#drvNav button').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on')}
+function exitAdmin(p){document.getElementById('admMain').classList.add('hidden');document.getElementById('admGate').classList.add('hidden');showPage(p);}
+function crownTap(){let n=Date.now();if(n-crownT>1500)crownN=0;crownT=n;crownN++;if(crownN>=5){crownN=0;document.getElementById('admGate').classList.remove('hidden');document.getElementById('admMain').classList.add('hidden');showPage('admin');}}
+function adminLogin(){if(v('admPass')!=='1902')return alert('Неверный пароль');document.getElementById('admGate').classList.add('hidden');document.getElementById('admMain').classList.remove('hidden');document.getElementById('admPass').value='';render();}
+function admTab(t){['main','drv','ads'].forEach(x=>document.getElementById('adm-'+x).classList.add('hidden'));document.getElementById('adm-'+t).classList.remove('hidden');['tMain','tDrv','tAds'].forEach(x=>document.getElementById(x).classList.remove('on'));document.getElementById(t==='main'?'tMain':t==='drv'?'tDrv':'tAds').classList.add('on');render();}
+let pasCount=0;
+function setPas(n,btn){pasCount=n;let all=document.querySelectorAll('#pasSeats button');all.forEach(b=>{b.style.background='#fff';});btn.style.background='#FFC107';}
+function savePas(){if(!v('pFrom')||!v('pTo')||!v('pPhone')||!v('pName'))return alert('Заполни откуда, куда, телефон, имя');if(!pasCount)return alert('Выбери сколько пассажиров - нажми 1, 2, 3 или 4');let ph=norm(v('pPhone'));
+DB.pas=DB.pas.filter(x=>!(x.phone===ph&&same(x.from,v('pFrom'))&&same(x.to,v('pTo'))&&x.hide&&!DB.deals.some(d=>d.pasId===x.id)));let dup=DB.pas.find(x=>x.phone===ph&&same(x.from,v('pFrom'))&&same(x.to,v('pTo'))&&!x.hide); if(dup)return alert('Такая заявка уже есть! Не дублируем.');DB.pas.push({id:Date.now(),from:v('pFrom'),to:v('pTo'),date:v('pDate'),note:v('pNote'),phone:ph,name:v('pName'),pasCount:pasCount,hide:false});fetch('https://taxi-tg-f4af.muratabilin67.workers.dev/new-pas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(DB.pas[DB.pas.length-1])});localStorage.setItem('myPasPhone',ph);save();alert('Заявка подана');}
+function isApproved(phone,from,to){let r=DB.req.find(x=>x.phone===phone&&x.status==='ok'&&(!from||same(x.from,from))&&(!to||same(x.to,to)));if(!r)return null;if(r.daysUntil&&Date.now()>r.daysUntil)return null;return r;};function saveDrv(){let ph=norm(v('dPhone'));let ap=isApproved(ph,v('dFrom'),v('dTo'));if(!ap)return alert('Ты не одобрен админом');if(ap && ap.hoursUntil){
+if(Date.now()>ap.hoursUntil)ap.hoursUntil=0;
+else return alert('Таймер ещё идёт, подожди');
+}let dupD=DB.drv.find(x=>!x.hide&&x.phone===ph&&same(x.from,v('dFrom'))&&same(x.to,v('dTo')));if(dupD)DB.drv=DB.drv.filter(x=>x!==dupD);DB.drv.push({id:Date.now(),from:fmtPlace(v('dFrom')),to:fmtPlace(v('dTo')),date:v('dDate'),note:v('dNote'),phone:ph,name:v('dName'),hide:false});DB.req.forEach(r=>{if(r.phone===ph&&r.expired){r.expired=0;r.hoursUntil=0}});localStorage.setItem('myDrvPhone',ph);save();alert('Объявление подано');}
+function sendReq(){if(!v('rFrom')||!v('rTo')||!v('rNote')||!v('rPhone')||!v('rName'))return alert('Заполни все 5 строк');DB.req.push({id:Date.now(),from:fmtPlace(v('rFrom')),to:fmtPlace(v('rTo')),note:v('rNote'),phone:norm(v('rPhone')),name:v('rName'),status:'new',days:0,hours:0,seats:4,folder:false,daysUntil:0,hoursUntil:0,created:Date.now()});save();alert('Отправлено админу');showPage('drv');}
+function clearMy(w){let ph=norm(prompt('Твой номер телефона')||'');if(!ph)return;if(w==='pas')DB.pas.forEach(p=>{if(p.phone===ph)p.hide=true});else DB.drv.forEach(d=>{if(d.phone===ph)d.hide=true});if(w==='pas')DB.deals.forEach(d=>{if(d.pasPhone===ph)d.pasHide=true});else DB.deals.forEach(d=>{if(d.drvPhone===ph)d.drvHide=true});save();}
+function startDeal(pasId,drvPhone,callTo){
+  let p=DB.pas.find(x=>x.id===pasId);if(!p)return;
+  if(DB.deals.find(d=>d.pasId===pasId&&!(d.pasYes&&d.drvYes)))return alert('Уже идёт договор, жди 5 мин');
+  let ph=norm(drvPhone);
+  let ap=isApproved(ph);
+  if(ap){
+    let busy=0;DB.deals.filter(d=>d.drvPhone===ph).forEach(d=>{let pp=DB.pas.find(x=>x.id===d.pasId);busy+=(d.pasCount||(pp&&pp.pasCount)||1);});
+if(busy+(p.pasCount||1)>ap.seats)return alert('В салоне осталось '+(ap.seats-busy)+' мест.');
+    
+  }
+  DB.deals.push({pasId,drvPhone:ph,pasPhone:p.phone,pasYes:false,drvYes:false,until:Date.now()+300000});
+  save();alert('Начат договор на 5 минут');if(callTo)location.href='tel:8'+norm(callTo).slice(1);
+}
+function answerDeal(i,who,yes){let d=DB.deals[i];if(!d)return;if(who==='pas')d.pasYes=yes;else d.drvYes=yes;if(d.pasYes&&d.drvYes){DB.trips++;let p=DB.pas.find(x=>x.id===d.pasId);if(p)d.pasCount=p.pasCount||1;if(p)p.hide=true;alert('ДА+ДА = Договор! Заявка снята, у других больше не показывается.');}if(!yes)DB.deals.splice(i,1);save();}
+function approveReq(i){let r=DB.req[i];let d=parseInt(prompt('Дней (напр. 15)',r.days||15)||0),m=parseInt(prompt('Минут (напр. 30)',r.mins||30)||0),s=parseInt(prompt('Мест в салоне',r.seats||4)||4);r.status='ok';r.days=d;r.mins=m;r.hours=m;r.seats=s;r.daysUntil=Date.now()+d*86400000;r.hoursUntil=0;r.expired=0;save();}
+function rejectReq(i){DB.req.splice(i,1);save();}
+function extendReq(i){let r=DB.req[i];let d=parseInt(prompt('Добавить дней',0)||0),h=parseInt(prompt('Добавить часов',0)||0);r.days=(r.days||0)+d;r.hours=(r.hours||0)+h;if(r.daysUntil)r.daysUntil+=d*86400000;save();}
+function folderReq(i){DB.req[i].folder=true;save();}
+function findDriver(){let q=norm(v('findPhone'));let r=DB.req.find(x=>norm(x.phone)===q);if(!r)return document.getElementById('findRes').innerText='Не найден';r.folder=false;save();document.getElementById('findRes').innerText='Вернул: '+r.name+' '+r.phone;}
+function addAd(){if(!v('adText'))return alert('Введи текст');DB.ads.push({text:v('adText'),img:myAdImg,who:v('adWho'),sec:+v('adSec')||10,pause:+v('adPause')||10,time:v('adTime'),timeSec:+v('adTimeSec')||10});save();}
+function delAd(i){DB.ads.splice(i,1);save();}
+document.getElementById('adImgIn').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let w=img.width,h=img.height;let s=Math.min(1,800/Math.max(w,h));c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);myAdImg=c.toDataURL('image/jpeg',0.7);};img.src=URL.createObjectURL(f);};
+function fmt(ms){if(ms<=0)return '0';let s=Math.floor(ms/1000);return Math.floor(s/86400)+'д '+Math.floor(s%86400/3600)+'ч '+Math.floor(s%3600/60)+'м';}
+function pasExpired(p){if(!p.date)return false;let dt=p.date.includes('T')?new Date(p.date):new Date(p.date+'T'+(p.time||'23:59'));return Date.now()>dt.getTime()+60*60*1000;}
+function drvBusy(ph){let b=0;DB.deals.filter(d=>d.drvPhone===ph&&d.pasYes&&d.drvYes&&!d.done).forEach(d=>{b+=(d.pasCount||1)});return b;}
+function render(){let ch=0;let dl=DB.deals.length;DB.deals=DB.deals.filter(d=>d.done!=1);if(DB.deals.length!=dl)ch=1;DB.req.forEach(r=>{if(r.hoursUntil&&Date.now()>r.hoursUntil){let pids=DB.deals.filter(d=>d.drvPhone===r.phone).map(d=>d.pasId);DB.deals=DB.deals.filter(d=>d.drvPhone!==r.phone);r.hoursUntil=0;ch=1}});if(ch)save();
+
+let myPasPhone=localStorage.getItem('myPasPhone')||'',myDrvPhone=localStorage.getItem('myDrvPhone')||'';
+let mePas=DB.pas.filter(p=>!p.hide&&!pasExpired(p)&&p.phone===myPasPhone).slice(-1)[0]||null,meDrv=DB.drv.filter(d=>!d.hide&&d.phone===myDrvPhone).slice(-1)[0]||null;
+DB.req.forEach(r=>{if(r.status==='ok'&&meDrv&&DB.drv.some(d=>d.phone===r.phone)&&r.phone===meDrv.phone&&meDrv.date&&!r.hoursUntil){let t=new Date(meDrv.date).getTime();if(t&&Date.now()>=t){r.hoursUntil=Date.now()+(r.mins||30)*60000;DB.drv=DB.drv.filter(d=>d.phone!==r.phone);localStorage.setItem('taxiDB2',JSON.stringify(DB));}}});
+let ap=isApproved(norm(v('dPhone')),v('dFrom'),v('dTo'));
+document.getElementById('drvStatus').innerHTML=ap?`Одобрено: Дни: ${fmt(ap.daysUntil-Date.now())} |  Минуты: ${ap.hoursUntil?fmt(ap.hoursUntil-Date.now()):'старт с '+v('dDate')} | Мест: ${ap.seats}`:'Не одобрен';
+document.getElementById('drvListForPas').innerHTML=DB.drv.filter(d=>!d.hide&&isApproved(d.phone)&&drvBusy(d.phone)<(((isApproved(d.phone)||{}).seats)||4)&&new Date(d.date)>new Date()&&mePas&&d.phone!==mePas.phone &&same(d.from,mePas.from)&&same(d.to,mePas.to)&&!DB.deals.find(x=>x.drvPhone===d.phone&&x.pasPhone!==mePas.phone&&!(x.pasYes&&x.drvYes))&&!DB.deals.find(x=>x.drvPhone===d.phone&&x.pasPhone===mePas.phone&&x.pasYes&&x.drvYes)).map(d=>`<div class="item">${d.from}<br>${d.to}<br>${(d.date||'').slice(11,16)||d.date}<br>${d.note||''}<br><b>${d.name}</b><br><button class="btn" onclick="startDeal(${mePas.id},'${d.phone}','${d.phone}')">Договориться</button></div>`).join('')||'Нет водителей';
+document.getElementById('pasListForDrv').innerHTML=!meDrv?'':(((isApproved(meDrv.phone)||{}).hoursUntil||0)>Date.now()?'Вы в дороге, заявки скрыты до конца таймера':!isApproved(meDrv.phone)?'Только одобренный водитель видит заявки':DB.pas.filter(p=>!p.hide&&!pasExpired(p)&&same(p.from,meDrv.from)&&same(p.to,meDrv.to)&&!DB.deals.find(x=>x.pasId===p.id&&x.drvPhone!==meDrv.phone&&!(x.pasYes&&x.drvYes))).map(p=>`<div class="item">${p.from}<br>${p.to}<br>${(p.date||'').slice(11,16)||p.date}<br>${p.note||''}<br>👥 ${p.pasCount||1} чел.<br><b>${p.name}</b><br><button class="btn" onclick="startDeal(${p.id},'${meDrv.phone}','${p.phone}')">Договориться</button></div>`).join('')||'Нет пассажиров');
+let pp=myPasPhone,dp=meDrv?meDrv.phone:"";
+document.getElementById('pasDeal').innerHTML=DB.deals.map((d,i)=>d.pasPhone===pp&&!d.pasHide?`<div class="item">${d.pasYes&&d.drvYes?'Водитель: <a href="tel:+'+d.drvPhone+'">Позвонить +'+d.drvPhone+'</a>':'Водитель: скрыт до подтверждения'}<br>${d.pasYes?'':' Осталось: '+Math.max(0,Math.ceil((d.until-Date.now())/1000))+' сек'}<br><button class="btn" onclick="answerDeal(${i},'pas',true)">ДА</button><button class="btn2" onclick="answerDeal(${i},'pas',false)">НЕТ</button></div>`:'').join('')||'Пока пусто';
+document.getElementById('drvDeal').innerHTML=DB.deals.map((d,i)=>d.drvPhone===dp&&!d.drvHide?`<div class="item">${d.pasYes&&d.drvYes?'Пассажир: <a href=tel:'+d.pasPhone+'>'+d.pasPhone+'</a>':'Пассажир: скрыт до подтверждения'}<br>${d.drvYes?' ':'Осталось: '+Math.max(0,Math.ceil((d.until-Date.now())/1000))+' сек'}<br><button class="btn" onclick="answerDeal(${i},'drv',true)">ДА</button><button class="btn2" onclick="answerDeal(${i},'drv',false)">НЕТ</button></div>`:'').join('')||'Пока пусто';
+document.getElementById('stNew').innerText=DB.req.filter(r=>r.status==='new'&&!r.folder).length;
+document.getElementById('stOk').innerText=DB.req.filter(r=>r.status==='ok').length;
+document.getElementById('stTrips').innerText=DB.trips;
+document.getElementById('reqList').innerHTML=DB.req.filter(r=>!r.folder).map((r,i)=>{let idx=DB.req.indexOf(r);return `<div class="item">${r.name} | ${r.from} → ${r.to} | ${r.note} | +${r.phone}<br>Дни: ${r.days} (${fmt(r.daysUntil-Date.now())}) | Часы: ${r.hours} | Мест: ${r.seats} | ${r.status}<br><button class="btn" onclick="approveReq(${idx})">Одобрить</button><button class="btn2" onclick="extendReq(${idx})">Продлить</button><button class="btn2" onclick="rejectReq(${idx})">Отказать</button><button class="btn2" onclick="folderReq(${idx})">В папку</button></div>`}).join('')||'Нет заявок';
+document.getElementById('adList').innerHTML=DB.ads.map((a,i)=>`<div class="item">${a.text} — ${a.who} <button class="btn2" onclick="delAd(${i})">Удалить рекламу</button></div>`).join('')||'Нет рекламы';
+let _ads=(DB.ads||[]).filter(a=>a&&(a.who==='all'||a.who===cur));
+let _qi=0;
+function _linkPhone(t){return String(t||'').replace(/(\+7\d{10}|8\d{10})/g,'<a href="tel:$1" style="color:#FFD600;text-decoration:underline;font-weight:bold">$1</a>');}function _adOn(a){
+return true;
+  if(!a||!a.time) return true;
+  let t=a.time.split(':'),ts=+t[0]*3600+ +t[1]*60;
+  let d=new Date(),cs=d.getHours()*3600+d.getMinutes()*60+d.getSeconds();
+  return cs>=ts && cs<ts+(a.timeSec||10);
+}
+function _runQ(){
+  let bar=document.getElementById('adBar');
+  if(!_ads.length){bar.style.display='none';return;}
+  // ищем следующую рекламу, у которой сейчас её время
+  let found=null,tries=0;
+  while(tries<_ads.length){
+    let a=_ads[_qi%_ads.length]; _qi++;
+    tries++;
+    if(_adOn(a)){found=a;break;}
+  }
+  if(!found){bar.style.display='none';setTimeout(_runQ,1000);return;}
+  // ПОКАЗ - ровно столько, сколько ты поставил в sec
+  document.getElementById('adTxt').innerHTML=_linkPhone(found.text);
+  document.getElementById('adImg').src=found.img||"";
+  bar.style.display='block';
+  let show=(found.sec||10)*1000;
+  let pause=(found.pause||60)*1000;
+  setTimeout(()=>{
+    // ПЕРЕРЫВ - шапка пустая
+    bar.style.display='none';
+    setTimeout(_runQ,pause);
+  },show);
+}
+if(window._qStarted)return;window._qStarted=true;_runQ();
+}
+render();setInterval(render,1000);
+</script>
+<div class="bottomNav" id="pasNav">
+<button class="on" onclick="showPasTab('Main',this)">🏠<span>Главная</span></button>
+<button onclick="showPasTab('Deals',this)">🤝<span>Договоры</span></button>
+<button onclick="showPasTab('Ads',this)">🚕<span>Водители</span></button>
+</div>
+</body></html>
