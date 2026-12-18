@@ -119,6 +119,14 @@ else return alert('Таймер ещё идёт, подожди');
 }let activeD=DB.drv.find(x=>!x.hide&&x.phone===ph&&x.date&&new Date(x.date)>new Date());
 let timerLeft=ap.ho?ap.ho-Date.now():0;
 if(activeD||timerLeft>0)return alert(activeD?'У тебя уже есть активное объявление. Новое можно подать только после истечения его времени и таймера':'Таймер ещё не истёк. Подожди окончания таймера');DB.drv.push({id:Date.now(),from:fmtPlace(v('dFrom')),to:fmtPlace(v('dTo')),date:v('dDate'),note:v('dNote'),phone:ph,name:v('dName'),hide:false});DB.req.forEach(r=>{if(r.phone===ph&&r.expired){r.expired=0;r.hoursUntil=0}});localStorage.setItem('myDrvPhone',ph);save();alert('Объявление подано');}
+ function lockDriverDate(){
+let ph=v('dPhone')?.value||'';
+let ad=DB.drv.find(x=>!x.hide&&x.phone===ph&&x.date&&new Date(x.date)>new Date());
+let el=v('dDate');
+if(!el)return;
+if(ad||Date.now()<ap.ho){if(ad)el.value=ad.date.slice(0,16);el.disabled=true;}else{el.disabled=false;}
+}
+setInterval(lockDriverDate,1000);
 function sendReq(){if(!v('rFrom')||!v('rTo')||!v('rNote')||!v('rPhone')||!v('rName'))return alert('Заполни все 5 строк');DB.req.push({id:Date.now(),from:fmtPlace(v('rFrom')),to:fmtPlace(v('rTo')),note:v('rNote'),phone:norm(v('rPhone')),name:v('rName'),status:'new',days:0,hours:0,seats:4,folder:false,daysUntil:0,hoursUntil:0,created:Date.now()});save();alert('Отправлено админу');showPage('drv');}
 function clearMy(w){let ph=norm(prompt('Твой номер телефона')||'');if(!ph)return;if(w==='pas')DB.pas.forEach(p=>{if(p.phone===ph)p.hide=true});else DB.drv.forEach(d=>{if(d.phone===ph)d.hide=true});if(w==='pas')DB.deals.forEach(d=>{if(d.pasPhone===ph)d.pasHide=true});else DB.deals.forEach(d=>{if(d.drvPhone===ph)d.drvHide=true});save();}
 function startDeal(pasId,drvPhone,callTo){
