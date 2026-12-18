@@ -4,6 +4,15 @@
 <link rel="icon" href="IMG-20261217-WA0486.jpg?v=2">
 <link rel="apple-touch-icon" href="IMG-20261217-WA0486.jpg?v=2">
  <link rel="manifest" href="manifest.json">
+ <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "88be7842-456e-4dbe-bcd8-0e1205602d5a",
+    });
+  });
+</script>
 
 
 <style>
