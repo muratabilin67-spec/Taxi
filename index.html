@@ -159,7 +159,7 @@ function folderReq(i){DB.req[i].folder=true;save();}
 function findDriver(){let q=norm(v('findPhone'));let r=DB.req.find(x=>norm(x.phone)===q);if(!r)return document.getElementById('findRes').innerText='Не найден';r.folder=false;save();document.getElementById('findRes').innerText='Вернул: '+r.name+' '+r.phone;}
 function addAd(){if(!v('adText'))return alert('Введи текст');DB.ads.push({text:v('adText'),img:myAdImg,who:v('adWho'),sec:+v('adSec')||10,pause:+v('adPause')||10,time:v('adTime'),timeSec:+v('adTimeSec')||10});save();}
 function delAd(i){DB.ads.splice(i,1);save();}
-document.getElementById('adImgIn').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let w=img.width,h=img.height;let s=Math.min(1,800/Math.max(w,h));c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);myAdImg=c.toDataURL('image/jpeg',0.7);};img.src=URL.createObjectURL(f);};
+document.getElementById('adImgIn').onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new ImagemeDrv=DB.drv.find(d=>d.phone.slice(-10)===r.phone.slice(-10))();img.onload=()=>{let c=document.createElement('canvas');let w=img.width,h=img.height;let s=Math.min(1,800/Math.max(w,h));c.width=w*s;c.height=h*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);myAdImg=c.toDataURL('image/jpeg',0.7);};img.src=URL.createObjectURL(f);};
 function fmt(ms){if(ms<=0)return '0';let s=Math.floor(ms/1000);return Math.floor(s/86400)+'д '+Math.floor(s%86400/3600)+'ч '+Math.floor(s%3600/60)+'м';}
 function pasExpired(p){if(!p.date)return false;let dt=p.date.includes('T')?new Date(p.date):new Date(p.date+'T'+(p.time||'23:59'));return Date.now()>dt.getTime()+60*60*1000;}
 function drvBusy(ph){let b=0;DB.deals.filter(d=>d.drvPhone===ph&&d.pasYes&&d.drvYes&&!d.done).forEach(d=>{b+=(d.pasCount||1)});return b;}
@@ -167,7 +167,7 @@ function render(){let ch=0;let dl=DB.deals.length;DB.deals=DB.deals.filter(d=>d.
 
 let myPasPhone=localStorage.getItem('myPasPhone')||'',myDrvPhone=localStorage.getItem('myDrvPhone')||'';
 let mePas=DB.pas.filter(p=>!p.hide&&!pasExpired(p)&&p.phone===myPasPhone).slice(-1)[0]||null,meDrv=DB.drv.filter(d=>!d.hide&&d.phone===myDrvPhone).slice(-1)[0]||null;
- DB.req.forEach(r=>{if(r.status==='ok'&&r.approved&&r.hoursUntil==0){let meDrv=DB.drv.find(d=>d.phone===r.phone); if(meDrv&&meDrv.date&&new Date(meDrv.date)<=new Date()){r.hoursUntil=Date.now()+(r.mins||30)*60000; DB.drv=DB.drv.filter(d=>d.phone!==r.phone); save();}}});
+ DB.req.forEach(r=>{if(r.status==='ok'&&r.approved&&r.hoursUntil==0){let ; if(meDrv&&meDrv.date&&new Date(meDrv.date)<=new Date()){r.hoursUntil=Date.now()+(r.mins||30)*60000; DB.drv=DB.drv.filter(d=>d.phone.slice(-10)!==r.phone.slice(-10));; save();}}});
 let ap=isApproved(norm(v('dPhone')),v('dFrom'),v('dTo'));
 let dep = meDrv && meDrv.date ? new Date(meDrv.date).getTime() : 0;
 let minTxt = !ap||!ap.hoursUntil ? 'Выключен' : (dep && Date.now()<dep ? fmt(ap.hoursUntil-dep)+' • ждёт выезда' : fmt(ap.hoursUntil-Date.now()));
