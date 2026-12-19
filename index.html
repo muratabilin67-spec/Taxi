@@ -167,7 +167,7 @@ function render(){let ch=0;let dl=DB.deals.length;DB.deals=DB.deals.filter(d=>d.
 
 let myPasPhone=localStorage.getItem('myPasPhone')||'',myDrvPhone=localStorage.getItem('myDrvPhone')||'';
 let mePas=DB.pas.filter(p=>!p.hide&&!pasExpired(p)&&p.phone===myPasPhone).slice(-1)[0]||null,meDrv=DB.drv.filter(d=>!d.hide&&d.phone===myDrvPhone).slice(-1)[0]||null;
- 
+ DB.req.forEach(r=>{if(r.status==='ok'&&r.approved&&r.hoursUntil==0){let meDrv=DB.drv.find(d=>d.phone===r.phone); if(meDrv&&meDrv.date&&new Date(meDrv.date)<=new Date()){r.hoursUntil=Date.now()+(r.mins||30)*60000; DB.drv=DB.drv.filter(d=>d.phone!==r.phone); save();}}});
 let ap=isApproved(norm(v('dPhone')),v('dFrom'),v('dTo'));
 let dep = meDrv && meDrv.date ? new Date(meDrv.date).getTime() : 0;
 let minTxt = !ap||!ap.hoursUntil ? 'Выключен' : (dep && Date.now()<dep ? fmt(ap.hoursUntil-dep)+' • ждёт выезда' : fmt(ap.hoursUntil-Date.now()));
