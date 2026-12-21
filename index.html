@@ -152,7 +152,7 @@ if(busy+(p.pasCount||1)>ap.seats)return alert('В салоне осталось 
   save();alert('Начат договор на 5 минут');if(callTo)location.href='tel:8'+norm(callTo).slice(1);
 }
 function answerDeal(i,who,yes){let d=DB.deals[i];if(!d)return;if(who==='pas')d.pasYes=yes;else d.drvYes=yes;if(d.pasYes&&d.drvYes){DB.trips++;let p=DB.pas.find(x=>x.id===d.pasId);if(p)d.pasCount=p.pasCount||1;if(p)p.hide=true;alert('ДА+ДА = Договор! Заявка снята, у других больше не показывается.');}if(!yes)DB.deals.splice(i,1);save();}
-function approveReq(i){let r=DB.req[i];let d=parseInt(prompt('Дней (напр. 15)',r.days||15)||0),m=parseInt(prompt('Минут (напр. 30)',r.mins||30)||0),s=parseInt(prompt('Мест в салоне',r.seats||4)||4);r.status='ok';r.days=d;r.mins=m;r.hours=m;r.seats=s;r.daysUntil=Date.now()+d*86400000;r.hoursUntil=0;r.expired=0;save();}
+function approveReq(i){let r=DB.req[i];let d=parseInt(prompt('Дней (напр. 15)',r.days||15)||0),m=parseInt(prompt('Минут (напр. 30)',r.mins||30)||0),s=parseInt(prompt('Мест в салоне',r.seats||4)||4);r.status='ok';r.days=d;r.mins=m;r.hours=m;r.seats=s;r.daysUntil=Date.now()+d*86400000;r.hoursUntil=m;r.expired=0;save();}
 function rejectReq(i){DB.req.splice(i,1);save();}
 function extendReq(i){let r=DB.req[i];let d=parseInt(prompt('Добавить дней',0)||0),h=parseInt(prompt('Добавить часов',0)||0);r.days=(r.days||0)+d;r.hours=(r.hours||0)+h;if(r.daysUntil)r.daysUntil+=d*86400000;save();}
 function folderReq(i){DB.req[i].folder=true;save();}
