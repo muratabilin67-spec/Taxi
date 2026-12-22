@@ -162,10 +162,10 @@ function render(){let ch=0;let dl=DB.deals.length;DB.deals=DB.deals.filter(d=>d.
 
 let myPasPhone=localStorage.getItem('myPasPhone')||'',myDrvPhone=localStorage.getItem('myDrvPhone')||'';
 let mePas=DB.pas.filter(p=>!p.hide&&!pasExpired(p)&&p.phone===myPasPhone).slice(-1)[0]||null,meDrv=DB.drv.filter(d=>!d.hide&&d.phone===myDrvPhone).slice(-1)[0]||null;
- DB.req.forEach(r=>{if(r.status==='ok'&&r.approved&&r.hoursUntil==0){ if(meDrv&&meDrv.date&&new Date(meDrv.date)<=new Date()){r.hoursUntil=Date.now()+(r.mins||30)*60000; DB.drv=DB.drv.filter(d=>d.phone.slice(-10)!==r.phone.slice(-10));; save();}}});
+ DB.req.forEach(r=>{if(r.status==='ok'&&r.approved&&r.hoursUntil==0){ if(meDrv&&meDrv.date&&new Date(meDrv.date)<=new Date()){r.hoursUntil=new Date(meDrv.date).getTime()+(r.mins||30)*60000; DB.drv=DB.drv.filter(d=>d.phone.slice(-10)!==r.phone.slice(-10));; save();}}});
 let ap=isApproved(norm(v('dPhone')),v('dFrom'),v('dTo'));
 let dep = meDrv && meDrv.date ? new Date(meDrv.date).getTime() : 0;
-                  if(ap&&dep&&Date.now()>=dep&&(!ap.hoursUntil||ap.hoursUntil<dep)){ap.hoursUntil=dep+(ap.mins||30)*60000;save()}
+                  
 let minTxt = !ap||!ap.hoursUntil ? 'Выключен' : (dep && Date.now()<dep ? 'ждёт выезда' : fmt(ap.hoursUntil-Date.now()));
                   document.getElementById('drvStatus').innerHTML=ap?`Одобрено: Дни: ${fmt(ap.daysUntil-Date.now())} |  Минуты: ${minTxt} | Мест: ${ap.seats}`:'Не одобрен';
 document.getElementById('drvListForPas').innerHTML=DB.drv.filter(d=>!d.hide&&isApproved(d.phone)&&drvBusy(d.phone)<(((isApproved(d.phone)||{}).seats)||4)&&new Date(d.date)>new Date()&&mePas&&d.phone!==mePas.phone &&same(d.from,mePas.from)&&same(d.to,mePas.to)&&!DB.deals.find(x=>x.drvPhone===d.phone&&x.pasPhone!==mePas.phone&&!(x.pasYes&&x.drvYes))&&!DB.deals.find(x=>x.drvPhone===d.phone&&x.pasPhone===mePas.phone&&x.pasYes&&x.drvYes)).map(d=>`<div class="item">${d.from}<br>${d.to}<br>${(d.date||'').slice(11,16)||d.date}<br>${d.note||''}<br><b>${d.name}</b><br><button class="btn" onclick="startDeal(${mePas.id},'${d.phone}','${d.phone}')">Договориться</button></div>`).join('')||'Нет водителей';
