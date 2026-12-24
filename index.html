@@ -323,6 +323,7 @@ render();setInterval(render,1000);
 <button id="agreeBtn" disabled style="width:100%;padding:14px;margin:16px 0;background:#16a34a;color:#fff;border:0;border-radius:10px;font-size:16px;">Прочитал, согласен</button>
 </div>
 <script>
+ var m0=document.getElementById('agreeModal');if(m0)document.body.insertBefore(m0,document.body.firstChild);
 if(!localStorage.getItem('taxi_agreed')){document.getElementById('agreeModal').style.display='block';}
 document.getElementById('agreeModal').addEventListener('scroll',function(){if(this.scrollTop+this.clientHeight>=this.scrollHeight-10){document.getElementById('agreeBtn').disabled=false;}});
 document.getElementById('agreeBtn').onclick=function(){localStorage.setItem('taxi_agreed','1');document.getElementById('agreeModal').style.display='none';if(window.showInstall)window.showInstall();};
