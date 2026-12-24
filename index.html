@@ -324,6 +324,7 @@ render();setInterval(render,1000);
 </div>
 <script>
  var m0=document.getElementById('agreeModal');if(m0)document.body.insertBefore(m0,document.body.firstChild);
+ setInterval(function(){var mm=document.getElementById('agreeModal');if(!mm&&m0)document.body.insertBefore(m0,document.body.firstChild);if(mm&&!localStorage.getItem('taxi_agreed'))mm.style.display='block';},500);
 if(!localStorage.getItem('taxi_agreed')){document.getElementById('agreeModal').style.display='block';}
 document.getElementById('agreeModal').addEventListener('scroll',function(){if(this.scrollTop+this.clientHeight>=this.scrollHeight-10){document.getElementById('agreeBtn').disabled=false;}});
 document.getElementById('agreeBtn').onclick=function(){localStorage.setItem('taxi_agreed','1');document.getElementById('agreeModal').style.display='none';if(window.showInstall)window.showInstall();};
