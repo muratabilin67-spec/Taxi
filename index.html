@@ -82,7 +82,7 @@ input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px 
 <input id="rFrom" placeholder="1. Откуда"><input id="rTo" placeholder="2. Куда"><input id="rNote" placeholder="3. Марка машины, номер машины">
 <input id="rPhone" type="tel" value="+7" placeholder="4. Номер телефона"><input id="rName" placeholder="5. Имя">
 <button class="btn" onclick="sendReq()">Отправить админу
-<div style="margin-top:16px"><button onclick="OneSignalDeferred.push(function(OneSignal){OneSignal.User.PushSubscription.optIn()})" style="width:100%;padding:12px;border-radius:10px;background:#222;color:#FFD500;border:1px solid #FFD500;font-weight:bold;font-size:16px;display:block">🔔 Включить уведомления</button></div></div></div>
+<div style="margin-top:16px"><button id="pushBtn" onclick="OneSignalDeferred.push(async function(OneSignal){await OneSignal.Notifications.requestPermission();await OneSignal.User.PushSubscription.optIn();document.getElementById('pushBtn').textContent='✅ Уведомления включены';alert('Уведомления включены!')})" style="width:100%;padding:12px;border-radius:10px;background:#222;color:#FFD500;border:1px solid #FFD500;font-weight:bold;font-size:16px;display:block">🔔 Включить уведомления</button></div>
 
 <!-- АДМИН -->
 <div id="page-admin" class="hidden">
