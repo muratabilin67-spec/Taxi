@@ -45,6 +45,7 @@ input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px 
 
 <!-- КНОПКИ НА ВСЕХ СТРАНИЦАХ -->
 <div id="topTabs" class="tabs"><button id="btnPas" class="on" onclick="exitAdmin('pas')">Пассажир</button><button id="btnDrv" onclick="exitAdmin('drv')">Водитель</button></div>
+ <div style="padding:10px"><button onclick="OneSignalDeferred.push(function(OneSignal){OneSignal.showSlidedownPrompt()})" style="width:100%;padding:12px;border-radius:10px;border:0;background:#FFD500;font-weight:bold;font-size:16px">🔔 Включить уведомления</button></div>
 
 <!-- ПАССАЖИР -->
 <div id="page-pas">
