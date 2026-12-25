@@ -80,7 +80,8 @@ input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px 
 <div id="page-req" class="hidden"><div class="card"><b>Заявка на одобрение админу</b>
 <input id="rFrom" placeholder="1. Откуда"><input id="rTo" placeholder="2. Куда"><input id="rNote" placeholder="3. Марка машины, номер машины">
 <input id="rPhone" type="tel" value="+7" placeholder="4. Номер телефона"><input id="rName" placeholder="5. Имя">
-<button class="btn" onclick="sendReq()">Отправить админу</button><button class="btn2" onclick="showPage('drv')">Назад</button></div></div>
+<button class="btn" onclick="sendReq()">Отправить админу
+<div style="padding:10px 0"><button onclick="OneSignalDeferred.push(function(OneSignal){OneSignal.User.PushSubscription.optIn()})" style="width:100%;padding:12px;border-radius:10px;border:0;background:#FFD500;font-weight:bold;font-size:16px">🔔 Включить уведомления</button></div></button><button class="btn2" onclick="showPage('drv')">Назад</button></div></div>
 
 <!-- АДМИН -->
 <div id="page-admin" class="hidden">
