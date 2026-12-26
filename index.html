@@ -82,46 +82,38 @@ input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px 
 <input id="rFrom" placeholder="1. Откуда"><input id="rTo" placeholder="2. Куда"><input id="rNote" placeholder="3. Марка машины, номер машины">
 <input id="rPhone" type="tel" value="+7" placeholder="4. Номер телефона"><input id="rName" placeholder="5. Имя">
 <button class="btn" onclick="sendReq()">Отправить админу</button>
-</div><!-- ПУШ БЛОК ТОЛЬКО НА СТРАНИЦЕ ЗАЯВКИ -->
-<div id="pushBlock" class="card" style="margin-top:16px">
-  <div style="font-weight:700;font-size:18px;margin-bottom:8px">🔔 Включить уведомления</div>
-  <div style="font-size:14px;color:#aaa;margin-bottom:12px">Узнавай первым о новых заявках</div>
-  <label style="font-size:13px;color:#aaa">Откуда</label>
-  <input id="pFrom" placeholder="Направление ОТКУДА" style="width:100%;padding:12px;border-radius:10px;background:#111;color:#fff;border:1px solid #333;margin:6px 0 10px">
-  <label style="font-size:13px;color:#aaa">Куда</label>
-  <input id="pTo" placeholder="Направление КУДА" style="width:100%;padding:12px;border-radius:10px;background:#111;color:#fff;border:1px solid #333;margin:6px 0 12px">
-  <button class="btn" id="pushBtn2" onclick="enablePush2()">🔔 Включить уведомления</button>
-  <div id="pushStatus2" style="font-size:13px;color:#aaa;margin-top:10px;text-align:center"></div>
+</div><!-- ПУШ БЛОК -->
+<div id="pushBlock" class="card" style="margin-top:12px;padding:12px">
+  <input id="p1" placeholder="Направление 1: Откуда - Куда" style="width:100%;padding:10px;border-radius:10px;background:#111;color:#fff;border:1px solid #333;margin-bottom:8px;font-size:14px">
+  <input id="p2" placeholder="Направление 2: Откуда - Куда" style="width:100%;padding:10px;border-radius:10px;background:#111;color:#fff;border:1px solid #333;margin-bottom:8px;font-size:14px">
+  <input id="p3" placeholder="Направление 3: Откуда - Куда" style="width:100%;padding:10px;border-radius:10px;background:#111;color:#fff;border:1px solid #333;margin-bottom:10px;font-size:14px">
+  <button class="btn" onclick="enablePush2()" style="padding:10px;font-size:15px">🔔 Включить уведомления</button>
+  <div id="pushStatus2" style="font-size:13px;color:#aaa;margin-top:8px;text-align:center"></div>
 </div>
 <script>
-function checkDir2(){
-  var f=document.getElementById('pFrom'), t=document.getElementById('pTo');
-  if(!f||!t) return;
-  var from=document.getElementById('f1')?document.getElementById('f1').value.trim():'';
-  var to=document.getElementById('f2')?document.getElementById('f2').value.trim():'';
-  if(from) f.value=from;
-  if(to) t.value=to;
-}
 async function enablePush2(){
   var st=document.getElementById('pushStatus2');
-  var from=document.getElementById('pFrom').value.trim().toLowerCase();
-  var to=document.getElementById('pTo').value.trim().toLowerCase();
-  if(!from||!to){ st.innerText='Заполни ОТКУДА и КУДА'; return; }
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)){ st.innerText='Пуши не поддерживаются'; return; }
-  var perm=await Notification.requestPermission();
-  if(perm!=='granted'){ st.innerText='Разрешение не дано'; return; }
-  try{
-    var reg=await navigator.serviceWorker.ready;
-    var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:'BICFhVw5pK3sT8vY9xW0qR1eT2yU3iO4pA5sD6fG7hJ8kL9'});
-    var subs=JSON.parse(localStorage.getItem('pushSubs')||'[]');
-    subs.push({from:from,to:to,sub:sub});
-    localStorage.setItem('pushSubs',JSON.stringify(subs));
-    st.innerText='✅ Уведомления включены: '+from+' → '+to;
-    st.style.color='#7CFC00';
-  }catch(e){ st.innerText='Ошибка: '+e.message; }
+  var v1=document.getElementById('p1').value.trim();
+  var v2=document.getElementById('p2').value.trim();
+  var v3=document.getElementById('p3').value.trim();
+  var list=[v1,v2,v3].filter(function(x){return x.length>0;});
+  if(list.length===0){ st.innerText='Заполни хотя бы одно направление'; st.style.color='#ff6b6b'; return; }
+  var subs=JSON.parse(localStorage.getItem('pushSubs')||'[]');
+  list.forEach(function(x){
+    var p=x.toLowerCase().split('-').map(function(s){return s.trim();});
+    subs.push({from:p[0]||'',to:p[1]||'',raw:x.toLowerCase(),time:Date.now()});
+  });
+  localStorage.setItem('pushSubs',JSON.stringify(subs));
+  st.innerText='✅ Сохранено: '+list.join(', ');
+  st.style.color='#7CFC00';
+  if(window.OneSignal){
+    OneSignal.push(function(){
+      OneSignal.isPushNotificationsEnabled(function(enabled){
+        if(!enabled){ OneSignal.registerForPushNotifications(); }
+      });
+    });
+  }
 }
-document.addEventListener('input',function(){ setTimeout(checkDir2,300); });
-setTimeout(checkDir2,500);
 </script>
 <!-- КОНЕЦ ПУШ БЛОКА --></div>
  
