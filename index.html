@@ -104,14 +104,21 @@ async function enablePush2(){
     subs.push({from:p[0]||'',to:p[1]||'',raw:x.toLowerCase(),time:Date.now()});
   });
   localStorage.setItem('pushSubs',JSON.stringify(subs));
-  st.innerText='✅ Сохранено: '+list.join(', ');
-  st.style.color='#7CFC00';
-  if(window.OneSignal){
-    OneSignal.push(function(){
-      OneSignal.isPushNotificationsEnabled(function(enabled){
-        if(!enabled){ OneSignal.registerForPushNotifications(); }
+  st.innerText='⏳ Запрашиваю разрешение...';
+  st.style.color='#aaa';
+  try{
+    var perm=await Notification.requestPermission();
+    if(perm!=='granted'){ st.innerText='❌ Разрешение не дано. Разреши уведомления в настройках браузера'; st.style.color='#ff6b6b'; return; }
+    if(window.OneSignal){
+      OneSignal.push(function(){
+        OneSignal.registerForPushNotifications();
       });
-    });
+    }
+    st.innerText='✅ Сохранено: '+list.join(', ');
+    st.style.color='#7CFC00';
+  }catch(e){
+    st.innerText='Ошибка: '+e.message;
+    st.style.color='#ff6b6b';
   }
 }
 </script>
