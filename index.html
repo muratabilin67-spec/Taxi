@@ -83,6 +83,49 @@ input,select{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:1px 
 <input id="rPhone" type="tel" value="+7" placeholder="4. Номер телефона"><input id="rName" placeholder="5. Имя">
 <button class="btn" onclick="sendReq()">Отправить админу</button>
 </div></div>
+ <!-- ПУШ БЛОК - ОТДЕЛЬНАЯ РАМКА, ФОРМУ АДМИНА НЕ ТРОГАЕМ -->
+<div id="pushBlock" class="card" style="margin-top:16px">
+<b>🔔 Подписка на push по направлению</b>
+<input id="pFrom" placeholder="Откуда" oninput="checkDir2()">
+<input id="pTo" placeholder="Куда" oninput="checkDir2()">
+<button id="pushBtn2" disabled onclick="enablePush2()" style="width:100%;padding:12px;border-radius:10px;background:#333;color:#888;border:1px solid #555;font-weight:bold;font-size:16px;display:block">🔔 Сначала заполни Откуда и Куда</button>
+<div id="pushStatus" class="small"></div>
+</div>
+<script>
+function checkDir2(){
+  let from = document.getElementById('pFrom').value.trim();
+  let to = document.getElementById('pTo').value.trim();
+  let btn = document.getElementById('pushBtn2');
+  if(from && to){
+    btn.disabled = false;
+    btn.style.background = '#222';
+    btn.style.color = '#FFD500';
+    btn.style.border = '1px solid #FFD500';
+    btn.textContent = '🔔 Подписаться на push: ' + from + ' → ' + to;
+  } else {
+    btn.disabled = true;
+    btn.style.background = '#333';
+    btn.style.color = '#888';
+    btn.style.border = '1px solid #555';
+    btn.textContent = '🔔 Сначала заполни Откуда и Куда';
+  }
+}
+function enablePush2(){
+  let from = document.getElementById('pFrom').value.trim();
+  let to = document.getElementById('pTo').value.trim();
+  if(!from || !to){ alert('Сначала заполни Откуда и Куда'); return; }
+  let dir = (from + '→' + to).toLowerCase();
+  OneSignalDeferred.push(async function(OneSignal){
+    await OneSignal.Notifications.requestPermission();
+    await OneSignal.User.PushSubscription.optIn();
+    await OneSignal.User.addTag('dir', dir);
+    document.getElementById('pushBtn2').textContent = '✅ Подписан на: ' + from + ' → ' + to;
+    document.getElementById('pushStatus').textContent = 'Направление сохранено: ' + dir;
+    alert('Подписан на: ' + from + ' → ' + to + '\nID: ' + OneSignal.User.PushSubscription.id);
+  });
+}
+</script>
+<!-- КОНЕЦ ПУШ БЛОКА -->
 
 <!-- АДМИН -->
 <div id="page-admin" class="hidden">
