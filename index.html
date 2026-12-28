@@ -350,4 +350,5 @@ if(!localStorage.getItem('taxi_agreed')){document.getElementById('agreeModal').s
 document.getElementById('agreeModal').addEventListener('scroll',function(){if(this.scrollTop+this.clientHeight>=this.scrollHeight-10){document.getElementById('agreeBtn').disabled=false;}});
 document.getElementById('agreeBtn').onclick=function(){localStorage.setItem('taxi_agreed','1');document.getElementById('agreeModal').style.display='none';if(window.showInstall)window.showInstall();};
 </script>
+ <script>var b=document.getElementById('btnPas');if(b)b.addEventListener('click',function(){setTimeout(function(){fetch('https://taxi-tg-f4af.muratabilin67.workers.dev/notify')},3000)})</script>
 </body></html>
