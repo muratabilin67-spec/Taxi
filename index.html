@@ -13,6 +13,7 @@
      serviceWorkerPath: "/Taxi/OneSignalSDKWorker.js",
      serviceWorkerParam: { scope: "/Taxi/" },
     });
+   await OneSignal.Notifications.requestPermission();
   });
 </script>
 
