@@ -155,6 +155,15 @@ ap.hoursUntil=0;let activeD=DB.drv.find(x=>!x.hide&&x.phone===ph&&x.date&&new Da
     el.disabled=false;
   }
 }
+ function subscribePush(){
+let ph=norm(document.getElementById('dPhone').value);
+let ap=isApproved(ph);
+if(!ap)return alert('Ждите одобрения админа');
+let p1=v('p1'),p2=v('p2'),p3=v('p3');
+if(!p1&&!p2&&!p3)return alert('Заполните направление');
+localStorage.setItem('pushDirs',JSON.stringify([p1,p2,p3]));
+alert('Push включён для направлений: '+[p1,p2,p3].filter(Boolean).join(', '));
+ }
 setInterval(lockDriverDate,1000);
 function sendReq(){if(!v('rFrom')||!v('rTo')||!v('rNote')||!v('rPhone')||!v('rName'))return alert('Заполни все 5 строк');DB.req.push({id:Date.now(),from:fmtPlace(v('rFrom')),to:fmtPlace(v('rTo')),note:v('rNote'),phone:norm(v('rPhone')),name:v('rName'),status:'new',days:0,hours:0,seats:4,folder:false,daysUntil:0,hoursUntil:0,created:Date.now()});save();alert('Отправлено админу');showPage('drv');}
 function clearMy(w){let ph=norm(prompt('Твой номер телефона')||'');if(!ph)return;if(w==='pas')DB.pas.forEach(p=>{if(p.phone===ph)p.hide=true});else DB.drv.forEach(d=>{if(d.phone===ph)d.hide=true});if(w==='pas')DB.deals.forEach(d=>{if(d.pasPhone===ph)d.pasHide=true});else DB.deals.forEach(d=>{if(d.drvPhone===ph)d.drvHide=true});save();}
