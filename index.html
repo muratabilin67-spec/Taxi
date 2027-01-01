@@ -161,7 +161,8 @@ ap.hoursUntil=0;let activeD=DB.drv.find(x=>!x.hide&&x.phone===ph&&x.date&&new Da
   let pb=document.getElementById('pushBtn');if(pb)pb.disabled=!isApproved(norm(document.getElementById('dPhone').value));
 }
  async function subscribePush(){
-  let ph = document.getElementById('pPhone').value.trim() || document.getElementById('dvPhone').value.trim();
+  let phEl = document.getElementById('dPhone') || document.getElementById('dvPhone') || document.getElementById('pPhone');
+let ph = norm(phEl ? phEl.value : '');
   if(!ph) return alert('Введите номер телефона!');
 
   let ap = isApproved(ph);
