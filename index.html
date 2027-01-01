@@ -160,15 +160,46 @@ ap.hoursUntil=0;let activeD=DB.drv.find(x=>!x.hide&&x.phone===ph&&x.date&&new Da
   }
   let pb=document.getElementById('pushBtn');if(pb)pb.disabled=!isApproved(norm(document.getElementById('dPhone').value));
 }
- function subscribePush(){
-let ph=norm(document.getElementById('dPhone').value);
-let ap=isApproved(ph);
-if(!ap)return alert('Ждите одобрения админа');
-let p1=v('p1'),p2=v('p2'),p3=v('p3');
-if(!p1&&!p2&&!p3)return alert('Заполните направление');
-localStorage.setItem('pushDirs',JSON.stringify([p1,p2,p3]));
-alert('Push включён для направлений: '+[p1,p2,p3].filter(Boolean).join(', '));
- }
+ async function subscribePush(){
+  let ph = document.getElementById('pPhone').value.trim() || document.getElementById('dvPhone').value.trim();
+  if(!ph) return alert('Введите номер телефона!');
+
+  let ap = isApproved(ph);
+  if(!ap) return alert('Купите одобрение админа!');
+
+  let p1 = document.getElementById('p1').value.trim();
+  let p2 = document.getElementById('p2').value.trim();
+  let p3 = document.getElementById('p3').value.trim();
+  if(!p1 && !p2 && !p3) return alert('Заполните направление!');
+
+  try{
+    await OneSignal.User.PushSubscription.optIn();
+
+    let playerId = OneSignal.User.PushSubscription.id;
+    if(!playerId){
+      await new Promise(r => setTimeout(r, 1500));
+      playerId = OneSignal.User.PushSubscription.id;
+    }
+    if(!playerId) return alert('OneSignal не дал ID. Проверь разрешения в браузере');
+
+    await OneSignal.User.addTag('phone', ph);
+    if(p1) await OneSignal.User.addTag('dir1', p1);
+    if(p2) await OneSignal.User.addTag('dir2', p2);
+    if(p3) await OneSignal.User.addTag('dir3', p3);
+
+    localStorage.setItem('pushDirs', JSON.stringify([p1,p2,p3]));
+    localStorage.setItem('playerId', playerId);
+
+    if(!DB.pushSubs) DB.pushSubs = {};
+    DB.pushSubs[ph] = { playerId: playerId, dirs: [p1,p2,p3].filter(Boolean), phone: ph, date: Date.now() };
+    save();
+
+    alert('Пуш включен для направлений: ' + [p1,p2,p3].filter(Boolean).join(', ') + '\nID: ' + playerId);
+  }catch(e){
+    console.log(e);
+    alert('Ошибка подписки на пуш: ' + e.message);
+  }
+}
 setInterval(lockDriverDate,1000);
 function sendReq(){if(!v('rFrom')||!v('rTo')||!v('rNote')||!v('rPhone')||!v('rName'))return alert('Заполни все 5 строк');DB.req.push({id:Date.now(),from:fmtPlace(v('rFrom')),to:fmtPlace(v('rTo')),note:v('rNote'),phone:norm(v('rPhone')),name:v('rName'),status:'new',days:0,hours:0,seats:4,folder:false,daysUntil:0,hoursUntil:0,created:Date.now()});save();alert('Отправлено админу');showPage('drv');}
 function clearMy(w){let ph=norm(prompt('Твой номер телефона')||'');if(!ph)return;if(w==='pas')DB.pas.forEach(p=>{if(p.phone===ph)p.hide=true});else DB.drv.forEach(d=>{if(d.phone===ph)d.hide=true});if(w==='pas')DB.deals.forEach(d=>{if(d.pasPhone===ph)d.pasHide=true});else DB.deals.forEach(d=>{if(d.drvPhone===ph)d.drvHide=true});save();}
