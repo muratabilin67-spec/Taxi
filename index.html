@@ -175,14 +175,15 @@ let ph = norm(phEl ? phEl.value : '');
   if(!p1 && !p2 && !p3) return alert('Заполните направление!');
 
   try{
-    await OneSignal.User.PushSubscription.optIn();
-let playerId=null;
+    await OneSignal.Notifications.requestPermission();
+await OneSignal.User.PushSubscription.optIn();
+let playerId = null;
 for(let i=0;i<15;i++){
-  playerId=OneSignal.User.PushSubscription.id;
+  playerId = OneSignal.User.PushSubscription.id;
   if(playerId) break;
   await new Promise(r=>setTimeout(r,1000));
 }
-    if(!playerId) return alert('OneSignal не дал ID. Проверь разрешения в браузере');
+if(!playerId) return alert('OneSignal не дал ID. Проверь разрешение в браузере, сейчас: ' + OneSignal.Notifications.permission);
 
     await OneSignal.User.addTag('phone', ph);
     if(p1) await OneSignal.User.addTag('dir1', p1);
